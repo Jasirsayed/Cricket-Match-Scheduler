@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Weekend Cricket League — Team Hub</title>
+<style>
+  :root{
+    --bg:#0b1f17; --panel:#10271d; --line:#1f4634;
+    --grass:#2e8b57; --ball:#c1440e; --ball-l:#e2592a;
+    --ink:#e8f3ec; --muted:#8fb6a1; --gold:#f2c14e;
+    --ok:#3ddc84;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #1c4a32 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #14342440 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink); min-height:100vh; line-height:1.5;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 18px 80px}
+  header.hero{text-align:center;padding:34px 16px 22px}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;font-size:13px;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--gold);
+    border:1px solid var(--line);padding:6px 14px;border-radius:999px;background:var(--panel);
+  }
+  h1{font-size:clamp(28px,5vw,44px);margin:14px 0 6px;letter-spacing:-.5px}
+  h1 .ball{color:var(--ball-l)}
+  .sub{color:var(--muted);max-width:560px;margin:0 auto;font-size:15px}
+  .tabs{display:flex;gap:8px;justify-content:center;margin:26px 0 18px;flex-wrap:wrap}
+  .tab{
+    background:var(--panel);border:1px solid var(--line);color:var(--muted);
+    padding:10px 18px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;transition:.15s;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab.active{background:var(--grass);border-color:var(--grass);color:#fff}
+  .card{
+    background:linear-gradient(180deg,var(--panel),#0d2218);
+    border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:18px;
+    box-shadow:0 10px 30px -18px #000;
+  }
+  .card h2{font-size:20px;margin-bottom:4px}
+  .card .hint{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px 2px;font-weight:600}
+  input,select{
+    width:100%;padding:12px 14px;border-radius:11px;border:1px solid var(--line);
+    background:#0a1b13;color:var(--ink);font-size:15px;outline:none;transition:.15s;
+  }
+  input:focus,select:focus{border-color:var(--grass);box-shadow:0 0 0 3px #2e8b5733}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field{margin-bottom:14px}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  button.primary{
+    width:100%;padding:13px;border:none;border-radius:12px;cursor:pointer;
+    background:linear-gradient(180deg,var(--ball-l),var(--ball));color:#fff;
+    font-size:15px;font-weight:700;letter-spacing:.02em;transition:.15s;margin-top:4px;
+  }
+  button.primary:hover{filter:brightness(1.07)}
+  button.primary:disabled{opacity:.55;cursor:not-allowed}
+  .note{padding:11px 14px;border-radius:10px;font-size:14px;margin-top:12px;display:none}
+  .note.show{display:block}
+  .note.ok{background:#13351f;border:1px solid #245f37;color:var(--ok)}
+  .note.err{background:#3a1614;border:1px solid #6e2620;color:#ff9d92}
+  .team-pick{margin-bottom:20px}
+  .weekend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .wk{border:1px solid var(--line);border-radius:13px;padding:14px;background:#0a1b13;text-align:center}
+  .wk .date{font-size:13px;color:var(--muted)}
+  .wk .day{font-size:16px;font-weight:700;margin:2px 0 10px}
+  .toggle{
+    width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);
+    background:#10271d;color:var(--muted);cursor:pointer;font-weight:600;font-size:13.5px;transition:.15s;
+  }
+  .toggle.on{background:var(--grass);border-color:var(--grass);color:#fff}
+  .toggle:hover{filter:brightness(1.1)}
+  .match{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:linear-gradient(180deg,#10271d,#0c2017)}
+  .match .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+  .match .when{font-weight:700;font-size:15px}
+  .match .pill{font-size:11.5px;color:var(--gold);border:1px solid var(--line);padding:3px 10px;border-radius:999px}
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin-top:10px}
+  @media(max-width:560px){.vs{grid-template-columns:1fr}}
+  .side{background:#0a1b13;border:1px solid var(--line);border-radius:11px;padding:12px}
+  .side .tn{font-weight:700;font-size:15px}
+  .side .cap{color:var(--muted);font-size:13px;margin:2px 0 8px}
+  .side .ph{display:inline-flex;align-items:center;gap:7px;color:var(--ok);font-weight:700;font-size:15px;text-decoration:none}
+  .side .ground{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .vsmid{display:flex;align-items:center;justify-content:center;color:var(--ball-l);font-weight:800;font-size:18px}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px}
+  .empty .big{font-size:34px;margin-bottom:8px}
+  .list-team{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+  .list-team:last-child{border-bottom:none}
+  .list-team .nm{font-weight:600}
+  .list-team .meta{color:var(--muted);font-size:13px}
+  .count{color:var(--muted);font-size:13px;margin-bottom:10px}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:30px}
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">🏏 Weekend League</span>
+    <h1>Weekend <span class="ball">Cricket</span> Hub</h1>
+    <p class="sub">Register your team, mark which weekends you're free to play, and we'll connect you with another available team — contacts shared only when there's a match.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="register">① Register Team</button>
+    <button class="tab" data-tab="availability">② Set Availability</button>
+    <button class="tab" data-tab="matches">③ Matches</button>
+    <button class="tab" data-tab="teams">All Teams</button>
+  </div>
+
+  <section id="tab-register" class="card">
+    <h2>Register your cricket team</h2>
+    <p class="hint">One entry per team. The contact number stays private until you're matched with an available opponent.</p>
+    <div class="field">
+      <label>Team name *</label>
+      <input id="r-name" placeholder="e.g. Thunder Strikers" maxlength="60"/>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Captain name *</label>
+        <input id="r-captain" placeholder="e.g. Imran Khan" maxlength="60"/>
+      </div>
+      <div class="field">
+        <label>Contact number *</label>
+        <input id="r-phone" placeholder="e.g. +91 98765 43210" maxlength="25"/>
+      </div>
+    </div>
+    <div class="field">
+      <label>Home ground (optional)</label>
+      <input id="r-ground" placeholder="e.g. City Sports Complex, Pitch 2" maxlength="80"/>
+    </div>
+    <button class="primary" id="r-submit">Register team</button>
+    <div class="note" id="r-note"></div>
+  </section>
+
+  <section id="tab-availability" class="card hide">
+    <h2>Set weekend availability</h2>
+    <p class="hint">Pick your team, then tap the Fridays &amp; Saturdays you can play. Tap again to remove.</p>
+    <div class="team-pick">
+      <label>Your team</label>
+      <select id="a-team"><option value="">— Select your team —</option></select>
+    </div>
+    <div id="a-grid" class="weekend-grid"></div>
+    <div class="note" id="a-note"></div>
+  </section>
+
+  <section id="tab-matches" class="card hide">
+    <h2>Available match-ups</h2>
+    <p class="hint">When two teams are free on the same day, it's a match — contact numbers are shared below.</p>
+    <div id="m-list"></div>
+  </section>
+
+  <section id="tab-teams" class="card hide">
+    <h2>Registered teams</h2>
+    <div class="count" id="t-count"></div>
+    <div id="t-list"></div>
+  </section>
+
+  <footer>Built with Supabase · Hosted on GitHub Pages · Weekend Cricket Hub</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://ensrfypxymyocmxkbkte.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1Qaz2WwuW94wM4EgT92n-Q_A4xxSiz-";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = s => document.querySelector(s);
+const el = (t,c) => { const e=document.createElement(t); if(c)e.className=c; return e; };
+function note(id,msg,ok){ const n=$(id); n.textContent=msg; n.className="note show "+(ok?"ok":"err"); }
+function clearNote(id){ const n=$(id); n.className="note"; }
+
+function upcomingWeekendDates(weeks){
+  const out=[]; const d=new Date(); d.setHours(0,0,0,0);
+  for(let i=0;i<weeks*7+7 && out.length<weeks*2;i++){
+    const day=d.getDay();
+    if(day===5||day===6){
+      out.push({iso:d.toISOString().slice(0,10), day: day===5?"Friday":"Saturday", obj:new Date(d)});
+    }
+    d.setDate(d.getDate()+1);
+  }
+  return out;
+}
+function fmt(dObj){ return dObj.toLocaleDateString(undefined,{month:"short",day:"numeric"}); }
+
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    ["register","availability","matches","teams"].forEach(name=>{
+      $("#tab-"+name).classList.toggle("hide", name!==t.dataset.tab);
+    });
+    if(t.dataset.tab==="availability"){ loadTeamsInto("#a-team"); }
+    if(t.dataset.tab==="matches"){ loadMatches(); }
+    if(t.dataset.tab==="teams"){ loadTeams(); }
+  };
+});
+
+$("#r-submit").onclick = async () => {
+  clearNote("#r-note");
+  const name=$("#r-name").value.trim();
+  const captain=$("#r-captain").value.trim();
+  const phone=$("#r-phone").value.trim();
+  const ground=$("#r-ground").value.trim();
+  if(!name||!captain||!phone){ note("#r-note","Please fill in team name, captain and contact number.",false); return; }
+  const btn=$("#r-submit"); btn.disabled=true; btn.innerHTML='<span class="spin"></span>Registering…';
+  const { error } = await db.from("teams").insert({ name, captain_name:captain, contact_number:phone, home_ground:ground||null });
+  btn.disabled=false; btn.textContent="Register team";
+  if(error){
+    if(error.code==="23505") note("#r-note","A team with that name is already registered. Try another name.",false);
+    else note("#r-note","Could not register: "+error.message,false);
+    return;
+  }
+  note("#r-note","✅ "+name+" registered! Head to “Set Availability” to mark your weekends.",true);
+  $("#r-name").value=$("#r-captain").value=$("#r-phone").value=$("#r-ground").value="";
+};
+
+async function loadTeamsInto(sel){
+  const { data } = await db.from("teams").select("id,name").order("name");
+  const s=$(sel); const cur=s.value;
+  s.innerHTML='<option value="">— Select your team —</option>';
+  (data||[]).forEach(t=>{ const o=el("option"); o.value=t.id; o.textContent=t.name; s.appendChild(o); });
+  s.value=cur;
+}
+
+const WEEKENDS = upcomingWeekendDates(4);
+let myAvail = new Set();
+
+$("#a-team").onchange = async function(){
+  myAvail.clear();
+  if(this.value){
+    const { data } = await db.from("availability").select("match_date").eq("team_id",this.value);
+    (data||[]).forEach(r=>myAvail.add(r.match_date));
+  }
+  renderWeekendGrid();
+};
+
+function renderWeekendGrid(){
+  const grid=$("#a-grid"); grid.innerHTML="";
+  const teamId=$("#a-team").value;
+  if(!teamId){ grid.innerHTML='<p class="empty">Select your team above to choose weekends.</p>'; return; }
+  WEEKENDS.forEach(w=>{
+    const c=el("div","wk");
+    c.innerHTML='<div class="date">'+fmt(w.obj)+'</div><div class="day">'+w.day+'</div>';
+    const b=el("button","toggle"+(myAvail.has(w.iso)?" on":""));
+    b.textContent=myAvail.has(w.iso)?"✓ Available":"Mark free";
+    b.onclick=()=>toggleAvail(teamId,w,b);
+    c.appendChild(b); grid.appendChild(c);
+  });
+}
+
+async function toggleAvail(teamId,w,btn){
+  clearNote("#a-note"); btn.disabled=true;
+  if(myAvail.has(w.iso)){
+    const { error } = await db.from("availability").delete().eq("team_id",teamId).eq("match_date",w.iso);
+    if(error){ note("#a-note",error.message,false); btn.disabled=false; return; }
+    myAvail.delete(w.iso); btn.className="toggle"; btn.textContent="Mark free";
+  } else {
+    const { error } = await db.from("availability").insert({team_id:teamId, match_date:w.iso, day_type:w.day});
+    if(error){ note("#a-note",error.message,false); btn.disabled=false; return; }
+    myAvail.add(w.iso); btn.className="toggle on"; btn.textContent="✓ Available";
+  }
+  btn.disabled=false;
+  note("#a-note","Saved! Check the “Matches” tab to see who else is free.",true);
+}
+
+async function loadMatches(){
+  const box=$("#m-list");
+  box.innerHTML='<p class="empty"><span class="spin"></span> Finding match-ups…</p>';
+  const { data, error } = await db.from("availability")
+    .select("match_date,day_type,teams(id,name,captain_name,contact_number,home_ground)")
+    .order("match_date");
+  if(error){ box.innerHTML='<p class="empty">Error: '+error.message+'</p>'; return; }
+  const byDate={};
+  (data||[]).forEach(r=>{ (byDate[r.match_date] = byDate[r.match_date]||{day:r.day_type, teams:[]}).teams.push(r.teams); });
+  const matches=[];
+  Object.keys(byDate).sort().forEach(date=>{
+    const g=byDate[date];
+    for(let i=0;i<g.teams.length;i++)
+      for(let j=i+1;j<g.teams.length;j++)
+        matches.push({date, day:g.day, a:g.teams[i], b:g.teams[j]});
+  });
+  if(!matches.length){
+    box.innerHTML='<div class="empty"><div class="big">🤝</div>No match-ups yet. Once two teams are free on the same day, they\'ll appear here with contact numbers.</div>';
+    return;
+  }
+  box.innerHTML="";
+  matches.forEach(m=>{
+    const d=new Date(m.date+"T00:00:00");
+    const card=el("div","match");
+    card.innerHTML=
+      '<div class="top"><span class="when">'+m.day+', '+d.toLocaleDateString(undefined,{month:'long',day:'numeric'})+'</span>'+
+      '<span class="pill">🤝 Contacts shared</span></div>'+
+      '<div class="vs">'+sideHTML(m.a)+'<div class="vsmid">VS</div>'+sideHTML(m.b)+'</div>';
+    box.appendChild(card);
+  });
+}
+function sideHTML(t){
+  const tel=String(t.contact_number).replace(/[^+\d]/g,"");
+  return '<div class="side"><div class="tn">'+esc(t.name)+'</div>'+
+    '<div class="cap">Captain: '+esc(t.captain_name)+'</div>'+
+    '<a class="ph" href="tel:'+tel+'">📞 '+esc(t.contact_number)+'</a>'+
+    (t.home_ground?'<div class="ground">🏟️ '+esc(t.home_ground)+'</div>':'')+'</div>';
+}
+
+async function loadTeams(){
+  const box=$("#t-list");
+  box.innerHTML='<p class="empty"><span class="spin"></span> Loading…</p>';
+  const { data, error } = await db.from("teams").select("name,captain_name,home_ground").order("created_at",{ascending:false});
+  if(error){ box.innerHTML='<p class="empty">Error: '+error.message+'</p>'; return; }
+  const n=(data&&data.length)||0;
+  $("#t-count").textContent=n+" team"+(n===1?"":"s")+" registered";
+  if(!n){ box.innerHTML='<div class="empty"><div class="big">🏏</div>No teams yet. Be the first to register!</div>'; return; }
+  box.innerHTML="";
+  data.forEach(t=>{
+    const r=el("div","list-team");
+    r.innerHTML='<div><div class="nm">'+esc(t.name)+'</div><div class="meta">Captain: '+esc(t.captain_name)+'</div></div>'+
+                '<div class="meta">'+(t.home_ground?esc(t.home_ground):"")+'</div>';
+    box.appendChild(r);
+  });
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+</script>
+</body>
+</html>
